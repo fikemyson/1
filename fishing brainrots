@@ -1,0 +1,341 @@
+local MacLib = loadstring(game:HttpGet("https://github.com/biggaboy212/Maclib/releases/latest/download/maclib.txt"))()
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+
+local PlotRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Plot")
+local FishingRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Fishing")
+local UpgradeRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Upgrade")
+local CollectRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Collect")
+
+local settings = {
+    fishFarming = false,
+    fishDelay = 0.1
+}
+
+local brainrotPlots = {}
+for i = 1, 20 do
+    table.insert(brainrotPlots, "Plot" .. i)
+end
+local brainrotID = "Brainrot16:Normal:7:189:9621872216"
+
+local function placeAllBrainrots()
+    for i = 1, 20 do
+        local plotName = "Plot" .. tostring(i)
+        pcall(function()
+            PlotRemote:FireServer("Add", plotName, brainrotID)
+        end)
+        task.wait(0.1)
+    end
+end
+
+local function autoFarmFish()
+    while settings.fishFarming do
+        pcall(function()
+            FishingRemote:FireServer("Caught", 1.6128286335948)
+        end)
+        task.wait(settings.fishDelay)
+    end
+end
+
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+local Window = MacLib:Window({
+    Title = "Reel A Brainrot Script",
+    Subtitle = "made by 4v.io2 opensource",
+    Size = isMobile and UDim2.fromOffset(350, 500) or UDim2.fromOffset(868, 650),
+    DragStyle = 1,
+    DisabledWindowControls = {},
+    ShowUserInfo = not isMobile,
+    Keybind = isMobile and nil or Enum.KeyCode.RightControl,
+    AcrylicBlur = not isMobile,
+})
+
+local globalSettings = {
+    UIBlurToggle = Window:GlobalSetting({
+        Name = "UI Blur",
+        Default = Window:GetAcrylicBlurState(),
+        Callback = function(bool)
+            Window:SetAcrylicBlurState(bool)
+            Window:Notify({
+                Title = Window.Settings.Title,
+                Description = (bool and "Enabled" or "Disabled") .. " UI Blur",
+                Lifetime = 5
+            })
+        end,
+    }),
+    NotificationToggler = Window:GlobalSetting({
+        Name = "Notifications",
+        Default = Window:GetNotificationsState(),
+        Callback = function(bool)
+            Window:SetNotificationsState(bool)
+            Window:Notify({
+                Title = Window.Settings.Title,
+                Description = (bool and "Enabled" or "Disabled") .. " Notifications",
+                Lifetime = 5
+            })
+        end,
+    }),
+    ShowUserInfo = Window:GlobalSetting({
+        Name = "Show User Info",
+        Default = Window:GetUserInfoState(),
+        Callback = function(bool)
+            Window:SetUserInfoState(bool)
+            Window:Notify({
+                Title = Window.Settings.Title,
+                Description = (bool and "Showing" or "Redacted") .. " User Info",
+                Lifetime = 5
+            })
+        end,
+    })
+}
+
+local tabGroups = {
+    TabGroup1 = Window:TabGroup()
+}
+
+local BrainrotRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Brainrot")
+
+local tabs = {
+    Main = tabGroups.TabGroup1:Tab({ Name = "Main", Image = "rbxassetid://10747373176" }),
+    Power = tabGroups.TabGroup1:Tab({ Name = "Power Upgrade", Image = "rbxassetid://10709789300" }),
+    Automation = tabGroups.TabGroup1:Tab({ Name = "Automation", Image = "rbxassetid://10723343321" }),
+    Sell = tabGroups.TabGroup1:Tab({ Name = "Sell", Image = "rbxassetid://10709761889" }),
+    Settings = tabGroups.TabGroup1:Tab({ Name = "Settings", Image = "rbxassetid://10734950309" })
+}
+
+local sections = {
+    MainLeft = tabs.Main:Section({ Side = "Left" })
+}
+
+sections.MainLeft:Header({
+    Name = "Auto Fish"
+})
+
+sections.MainLeft:Toggle({
+    Name = "Auto Farm Fish",
+    Default = false,
+    Callback = function(value)
+        settings.fishFarming = value
+        if value then
+            Window:Notify({
+                Title = "Auto Fish",
+                Description = "Started farming fish!",
+                Lifetime = 5
+            })
+            task.spawn(autoFarmFish)
+        else
+            Window:Notify({
+                Title = "Auto Fish",
+                Description = "Stopped farming fish!",
+                Lifetime = 5
+            })
+        end
+    end,
+}, "FishToggle")
+
+local powerSection = tabs.Power:Section({ Side = "Left" })
+
+powerSection:Header({
+    Name = "Power Upgrades"
+})
+
+powerSection:Button({
+    Name = "+1 Power",
+    Callback = function()
+        pcall(function()
+            UpgradeRemote:FireServer("power1")
+        end)
+        Window:Notify({
+            Title = "Power",
+            Description = "Upgraded +1 Power!",
+            Lifetime = 5
+        })
+    end,
+})
+
+powerSection:Button({
+    Name = "+5 Power",
+    Callback = function()
+        pcall(function()
+            UpgradeRemote:FireServer("power5")
+        end)
+        Window:Notify({
+            Title = "Power",
+            Description = "Upgraded +5 Power!",
+            Lifetime = 5
+        })
+    end,
+})
+
+powerSection:Button({
+    Name = "+10 Power",
+    Callback = function()
+        pcall(function()
+            UpgradeRemote:FireServer("power10")
+        end)
+        Window:Notify({
+            Title = "Power",
+            Description = "Upgraded +10 Power!",
+            Lifetime = 5
+        })
+    end,
+})
+
+powerSection:Divider()
+
+powerSection:Button({
+    Name = "Base Level Upgrade",
+    Callback = function()
+        pcall(function()
+            UpgradeRemote:FireServer("BaseLevel")
+        end)
+        Window:Notify({
+            Title = "Base Level",
+            Description = "Base Level upgraded!",
+            Lifetime = 5
+        })
+    end,
+})
+
+local RebirthRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("Rebirth")
+local SellMultipleRemote = ReplicatedStorage:WaitForChild("RemoteHandler"):WaitForChild("SellMultiple")
+
+local autoLeft = tabs.Automation:Section({ Side = "Left" })
+
+autoLeft:Header({ Name = "Rebirth" })
+
+autoLeft:Button({
+    Name = "Rebirth",
+    Callback = function()
+        pcall(function()
+            RebirthRemote:FireServer()
+        end)
+        Window:Notify({
+            Title = "Rebirth",
+            Description = "Rebirth triggered!",
+            Lifetime = 5
+        })
+    end,
+})
+
+local sellLeft = tabs.Sell:Section({ Side = "Left" })
+local sellRight = tabs.Sell:Section({ Side = "Right" })
+
+sellLeft:Header({ Name = "Sell By Rarity" })
+
+local selectedRarity = "Rare"
+local rarityOptions = {
+    "Rare", "Legendary", "Epic", "Godly", "Mythic", "Divine", "Uncommon", "Secret"
+}
+
+sellLeft:Dropdown({
+    Name = "Select Rarity",
+    Options = rarityOptions,
+    Current = "Rare",
+    Callback = function(value)
+        selectedRarity = value
+        print("Selected rarity: " .. value)
+    end,
+}, "RarityDropdown")
+
+sellLeft:Button({
+    Name = "Sell Selected Rarity",
+    Callback = function()
+        local sellData = {
+            Rare = false,
+            Legendary = false,
+            Epic = false,
+            Godly = false,
+            Mythic = false,
+            Divine = false,
+            Uncommon = false,
+            Secret = false
+        }
+        sellData[selectedRarity] = true
+        
+        pcall(function()
+            SellMultipleRemote:FireServer(sellData)
+        end)
+        Window:Notify({
+            Title = "Sell",
+            Description = "Sold all " .. selectedRarity .. " brainrots!",
+            Lifetime = 5
+        })
+    end,
+})
+
+sellRight:Header({ Name = "Sell All" })
+
+sellRight:Button({
+    Name = "Sell All Brainrots",
+    Callback = function()
+        pcall(function()
+            SellMultipleRemote:FireServer({
+                Rare = true,
+                Legendary = true,
+                Epic = true,
+                Godly = true,
+                Mythic = true,
+                Divine = true,
+                Uncommon = true,
+                Secret = true
+            })
+        end)
+        Window:Notify({
+            Title = "Sell",
+            Description = "Sold all brainrots!",
+            Lifetime = 5
+        })
+    end,
+})
+
+MacLib:SetFolder("FishingRetards")
+tabs.Settings:InsertConfigSection("Left")
+
+Window.onUnloaded(function()
+    settings.fishFarming = false
+    print("Reel A Brainrot Script Unloaded!")
+end)
+
+tabs.Main:Select()
+
+MacLib:LoadAutoLoadConfig()
+
+if isMobile then
+    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "MobileFButton"
+    screenGui.Parent = playerGui
+    screenGui.ResetOnSpawn = false
+    
+    local fButton = Instance.new("TextButton")
+    fButton.Name = "FButton"
+    fButton.Size = UDim2.new(0, 50, 0, 50)
+    fButton.Position = UDim2.new(0, 10, 0.5, -25)
+    fButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+    fButton.Text = "F"
+    fButton.TextColor3 = Color3.new(1, 1, 1)
+    fButton.TextSize = 24
+    fButton.Font = Enum.Font.GothamBold
+    fButton.Parent = screenGui
+    fButton.Active = true
+    fButton.Draggable = true
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = fButton
+    
+    fButton.MouseButton1Click:Connect(function()
+        Window:SetVisible(not Window:GetVisible())
+    end)
+end
+
+Window:Notify({
+    Title = "Reel A Brainrot Script",
+    Description = "Script loaded! Press Right Control or F button to toggle menu.",
+    Lifetime = 5
+})
+
+print("Reel A Brainrot Script loaded successfully!")
